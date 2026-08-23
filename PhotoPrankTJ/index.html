@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Photo Prank TJ</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+
+            font-family: Arial, sans-serif;
+            color: white;
+
+            background:
+                radial-gradient(circle at 10% 10%, #2563eb55, transparent 35%),
+                radial-gradient(circle at 90% 90%, #7c3aed55, transparent 35%),
+                linear-gradient(135deg, #020617, #111827, #1e3a8a);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 520px;
+            padding: 24px;
+
+            border-radius: 30px;
+
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.20);
+
+            backdrop-filter: blur(20px);
+
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.45);
+
+            animation: show 0.7s ease;
+        }
+
+        @keyframes show {
+            from {
+                opacity: 0;
+                transform: translateY(25px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 48px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 8px 0 20px;
+        }
+
+        .camera-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+
+            overflow: hidden;
+            background: #000;
+
+            border-radius: 25px;
+            border: 3px solid rgba(255,255,255,0.20);
+
+            box-shadow: 0 0 35px rgba(59,130,246,0.25);
+        }
+
+        video,
+        #preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #preview {
+            display: none;
+        }
+
+        .corner {
+            position: absolute;
+            width: 38px;
+            height: 38px;
+            z-index: 5;
+            border-color: white;
+            border-style: solid;
+            pointer-events: none;
+        }
+
+        .tl {
+            top: 15px;
+            left: 15px;
+            border-width: 3px 0 0 3px;
+            border-radius: 10px 0 0 0;
+        }
+
+        .tr {
+            top: 15px;
+            right: 15px;
+            border-width: 3px 3px 0 0;
+            border-radius: 0 10px 0 0;
+        }
+
+        .bl {
+            bottom: 15px;
+            left: 15px;
+            border-width: 0 0 3px 3px;
+            border-radius: 0 0 0 10px;
+        }
+
+        .br {
+            bottom: 15px;
+            right: 15px;
+            border-width: 0 3px 3px 0;
+            border-radius: 0 0 10px 0;
+        }
+
+        .buttons {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+
+            border: none;
+            border-radius: 16px;
+
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        #cameraButton {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+        }
+
+        #takeButton {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+        }
+
+        #retakeButton {
+            display: none;
+            background: linear-gradient(135deg, #475569, #64748b);
+        }
+
+        #sendButton {
+            display: none;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+        }
+
+        #status {
+            min-height: 24px;
+            margin-top: 15px;
+
+            text-align: center;
+            color: #dbeafe;
+
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .notice {
+            margin-top: 16px;
+            padding: 12px;
+
+            border-radius: 14px;
+
+            background: rgba(0,0,0,0.20);
+
+            color: #cbd5e1;
+            text-align: center;
+
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 18px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            button {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="logo">📸</div>
+
+    <h1>Photo Prank TJ</h1>
+
+    <div class="subtitle">
+        Камераро иҷозат диҳед, худро дар экран бинед
+        ва баъд акс гиред.
+    </div>
+
+    <div class="camera-box">
+
+        <video id="camera" autoplay playsinline></video>
+
+        <img id="preview" alt="Акси гирифташуда">
+
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+
+    </div>
+
+    <div class="buttons">
+
+        <button id="cameraButton">
+            📷 Иҷозати камера
+        </button>
+
+        <button id="takeButton" disabled>
+            📸 Акс гирифтан
+        </button>
+
+        <button id="retakeButton">
+            🔄 Аз нав гирифтан
+        </button>
+
+        <button id="sendButton">
+            📤 Фиристодани акс
+        </button>
+
+    </div>
+
+    <div id="status">
+        📷 Аввал иҷозати камераро диҳед.
+    </div>
+
+    <div class="notice">
+        🔒 Камера танҳо баъд аз иҷозати шумо фаъол мешавад.
+        Пеш аз фиристодан шумо метавонед аксро бинед.
+    </div>
+
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+
+    const camera = document.getElementById("camera");
+    const preview = document.getElementById("preview");
+    const canvas = document.getElementById("canvas");
+
+    const cameraButton = document.getElementById("cameraButton");
+    const takeButton = document.getElementById("takeButton");
+    const retakeButton = document.getElementById("retakeButton");
+    const sendButton = document.getElementById("sendButton");
+
+    const status = document.getElementById("status");
+
+    let stream = null;
+    let photoBlob = null;
+
+
+    // =========================
+    // ИҶОЗАТИ КАМЕРА
+    // =========================
+
+    cameraButton.addEventListener("click", async () => {
+
+        try {
+
+            if (!navigator.mediaDevices ||
+                !navigator.mediaDevices.getUserMedia) {
+
+                status.textContent =
+                    "❌ Браузер камераро дастгирӣ намекунад.";
+
+                return;
+            }
+
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: "user"
+                },
+                audio: false
+            });
+
+            camera.srcObject = stream;
+
+            cameraButton.textContent = "✅ Камера фаъол шуд";
+            cameraButton.disabled = true;
+
+            takeButton.disabled = false;
+
+            status.textContent =
+                "👤 Камера фаъол аст. Акнун худро дар чорчӯба мебинед.";
+
+        } catch (error) {
+
+            console.error(error);
+
+            status.textContent =
+                "❌ Иҷозати камера дода нашуд.";
+
+        }
+
+    });
+
+
+    // =========================
+    // АКС ГИРИФТАН
+    // =========================
+
+    takeButton.addEventListener("click", () => {
+
+        if (!stream) {
+
+            status.textContent =
+                "⚠️ Аввал камераро фаъол кунед.";
+
+            return;
+        }
+
+        if (camera.videoWidth === 0) {
+
+            status.textContent =
+                "⏳ Каме интизор шавед...";
+
+            return;
+        }
+
+        canvas.width = camera.videoWidth;
+        canvas.height = camera.videoHeight;
+
+        const context = canvas.getContext("2d");
+
+        context.drawImage(
+            camera,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        canvas.toBlob((blob) => {
+
+            photoBlob = blob;
+
+            preview.src = URL.createObjectURL(blob);
+
+            camera.style.display = "none";
+            preview.style.display = "block";
+
+            takeButton.style.display = "none";
+            retakeButton.style.display = "block";
+            sendButton.style.display = "block";
+
+            status.textContent =
+                "📸 Акс гирифта шуд. Агар акс хуб бошад, «Фиристодани акс»-ро пахш кунед.";
+
+        }, "image/jpeg", 0.92);
+
+    });
+
+
+    // =========================
+    // АЗ НАВ ГИРИФТАН
+    // =========================
+
+    retakeButton.addEventListener("click", () => {
+
+        photoBlob = null;
+
+        preview.src = "";
+
+        preview.style.display = "none";
+        camera.style.display = "block";
+
+        takeButton.style.display = "block";
+        retakeButton.style.display = "none";
+        sendButton.style.display = "none";
+
+        status.textContent =
+            "📸 Акси нав гиред.";
+
+    });
+
+
+    // =========================
+    // ФИРИСТОДАН БА SERVER
+    // =========================
+
+    sendButton.addEventListener("click", async () => {
+
+        if (!photoBlob) {
+
+            status.textContent =
+                "⚠️ Аввал акс гиред.";
+
+            return;
+        }
+
+        const confirmed = confirm(
+            "Оё мехоҳед ин акс ба Telegram-и соҳиби бот фиристода шавад?"
+        );
+
+        if (!confirmed) {
+
+            status.textContent =
+                "❌ Фиристодан бекор шуд.";
+
+            return;
+        }
+
+        sendButton.disabled = true;
+
+        status.textContent =
+            "📤 Акс фиристода истодааст...";
+
+        try {
+
+            const formData = new FormData();
+
+            formData.append(
+                "photo",
+                photoBlob,
+                "photo.jpg"
+            );
+
+            const response = await fetch(
+                "/send-photo",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            if (result.success) {
+
+                status.textContent =
+                    "✅ Акс ба Telegram фиристода шуд!";
+
+            } else {
+
+                status.textContent =
+                    "❌ Акс фиристода нашуд.";
+
+                console.error(result);
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            status.textContent =
+                "❌ Пайвастшавӣ ба сервер нашуд.";
+
+        }
+
+        sendButton.disabled = false;
+
+    });
+
+
+    // =========================
+    // ҚАТЪ КАРДАНИ КАМЕРА
+    // =========================
+
+    window.addEventListener("beforeunload", () => {
+
+        if (stream) {
+
+            stream.getTracks().forEach(
+                track => track.stop()
+            );
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
